@@ -158,3 +158,12 @@ dialog .primary{margin-top:24px;color:white}
  .complete .actions{justify-content:center;gap:6px 16px}
  .complete .actions .primary{width:100%;order:-1}
 }
+#exportPlan{border-top:1px solid #d0d3e4;margin-top:20px;padding-top:5px}
+#exportPlan .companyFields{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+.companyFields label{font-weight:600;min-width:0}
+.companyFields input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #c2c6db;font:400 1rem/1.5 "Segoe UI",sans-serif;margin-top:8px;color:var(--ink)}
+.companyFields input:focus{outline:2px solid #7440f7}
+#savePlan{color:white}
+#savePlan:disabled{opacity:.65;cursor:wait}
+#downloadStatus:empty{display:none}
+@media(max-width:650px){#exportPlan .companyFields{grid-template-columns:1fr}#savePlan{width:100%}}

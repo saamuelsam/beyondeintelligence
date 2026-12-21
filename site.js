@@ -86,7 +86,7 @@ growth:['Aumentar a capacidade da empresa','O que limita a expansão hoje?',[
 ]]
 }
 const quiz=$('#quiz')
-let step=0,answers=[]
+let step=0,answers=[],company='',sector=''
 const readiness=[
  ['Ainda não testei nenhuma solução','Registre o ponto de partida antes de mudar a rotina.','A Beyond organiza as hipóteses e ajuda a escolher uma para testar.'],
  ['Já tentei resolver, mas não medi o resultado','Recupere um exemplo do que já tentou e descreva o que ficou sem resposta.','A Beyond revisa a tentativa anterior e define uma forma de comparar os resultados.'],
@@ -148,16 +148,25 @@ function showPlan(){
  ['Revisar e decidir','Compare o indicador com o ponto de partida em períodos equivalentes. Se ainda não houver histórico, use esta rodada como referência. Decida o que manter, ajustar ou interromper.',pilot[focus][1]]
  ]
  const cards=stagesPlan.map(([title,task,support],i)=>'<article><small>'+periods[i]+'</small><h4>'+title+'</h4><p><strong>Sua ação</strong></p><p>'+task+'</p><p><strong>Apoio da Beyond</strong></p><p>'+support+'</p></article>').join('')
- quiz.innerHTML='<div id="report"><small>Beyond Intelligence · Plano de ação</small><h3 tabindex="-1">'+name+'</h3><p><b>Prioridade</b> · '+path[0]+'</p><p><b>Desafio</b> · '+issue+'</p><div class="first"><h4>Como organizar o trabalho</h4><p>'+owners[o][1]+'</p><p><b>Disponibilidade</b> · '+time[t][0]+'</p></div><div class="plansteps">'+cards+'</div><div class="first"><h4>Indicador escolhido</h4><p><b>'+metric+'</b></p><p>Antes do teste, defina uma meta e registre o valor atual. Ao final, anote o novo valor e o que pode ter influenciado a diferença.</p></div><p class="note">Os prazos sugeridos orientam o primeiro teste e a revisão. Ajuste o calendário à complexidade do projeto.</p></div><div class="actions"><button class="back" id="revise">Revisar respostas</button><button class="back" id="again">Refazer</button><a class="back" href="#'+key+'">Conhecer a solução</a><button class="primary" id="savePlan">Baixar plano (.txt)</button></div>'
- $('#savePlan').onclick=()=>{
-  const file=new Blob(['\uFEFF'+$('#report').innerText+'\n\nBeyond Intelligence · CNPJ 70.549.261/0001-40'],{type:'text/plain;charset=utf-8'})
-  const link=document.createElement('a')
-  link.href=URL.createObjectURL(file);link.download='Plano-de-acao-Beyond.txt'
-  document.body.append(link);link.click();link.remove()
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ quiz.innerHTML='<div id="report"><small>Beyond Intelligence · Plano de ação</small><h3 tabindex="-1">'+name+'</h3><p><b>Prioridade</b> · '+path[0]+'</p><p><b>Desafio</b> · '+issue+'</p><div class="first"><h4>Como organizar o trabalho</h4><p>'+owners[o][1]+'</p><p><b>Disponibilidade</b> · '+time[t][0]+'</p></div><div class="plansteps">'+cards+'</div><div class="first"><h4>Indicador escolhido</h4><p><b>'+metric+'</b></p><p>Antes do teste, defina uma meta e registre o valor atual. Ao final, anote o novo valor e o que pode ter influenciado a diferença.</p></div><p class="note">Os prazos sugeridos orientam o primeiro teste e a revisão. Ajuste o calendário à complexidade do projeto.</p></div><div class="actions"><button class="back" id="revise">Revisar respostas</button><button class="back" id="again">Refazer</button><a class="back" href="#'+key+'">Conhecer a solução</a></div><form id="exportPlan"><h4>Personalize seu PDF</h4><p>Inclua o nome e o setor da empresa, se quiser. Estes dados ficam no seu navegador.</p><div class="companyFields"><label>Nome da empresa<input id="company" maxlength="64" autocomplete="organization" placeholder="Sua empresa"></label><label>Setor de atuação<input id="sector" maxlength="48" placeholder="Ex. Tecnologia"></label></div><button class="primary" id="savePlan">Baixar plano em PDF</button><p role="status" id="downloadStatus"></p></form>'
+
+ $('#company').value=company
+ $('#sector').value=sector
+ $('#exportPlan').oninput=()=>{company=$('#company').value;sector=$('#sector').value}
+ $('#exportPlan').onsubmit=async event=>{
+  event.preventDefault()
+  const button=$('#savePlan'),status=$('#downloadStatus')
+  button.disabled=true
+  status.textContent='Preparando seu PDF…'
+  try{
+   await downloadPlan({company:$('#company').value.trim(),sector:$('#sector').value.trim(),name,priority:path[0],issue,metric,phase:stages[phase][0],team:owners[o][0],organization:owners[o][1],time:time[t][0],periods,stagesPlan,history:readiness[r][0]})
+   status.textContent='PDF gerado. Confira os downloads do navegador.'
+  }catch(error){
+   status.textContent=error instanceof RangeError?error.message:'Não foi possível criar o PDF. Confira a conexão e tente novamente.'
+  }finally{button.disabled=false}
  }
  quiz.querySelector('a').onclick=()=>showService(service)
- $('#again').onclick=()=>{answers=[];step=0;renderQuiz()}
+ $('#again').onclick=()=>{answers=[];company='';sector='';step=0;renderQuiz()}
  $('#revise').onclick=()=>{step=0;renderQuiz()}
 }
 function renderQuiz(move=true){
@@ -195,7 +204,7 @@ $('#serviceLinks').onclick=e=>{
 }
 $('#year').textContent=new Date().getFullYear()
 const info={
- privacy:['Privacidade no diagnóstico','O diagnóstico funciona no seu navegador. As respostas são usadas para montar o plano de ação. O formulário não pede dados de contato nem envia as respostas à Beyond.','Ao refazer o diagnóstico ou recarregar a página, você perde as respostas anteriores. Se baixar o plano, uma cópia ficará no seu dispositivo.','O acesso ao site é gerenciado pela plataforma de hospedagem. Este aviso descreve o funcionamento do diagnóstico.'],
+ privacy:['Privacidade no diagnóstico','O diagnóstico funciona no seu navegador. As respostas são usadas para montar o plano de ação. O nome e o setor da empresa são opcionais e servem apenas para personalizar o PDF. O formulário não envia esses dados nem suas respostas à Beyond.','Ao refazer o diagnóstico ou recarregar a página, você perde as respostas anteriores. Se baixar o plano, uma cópia ficará no seu dispositivo.','O acesso ao site é gerenciado pela plataforma de hospedagem. Este aviso descreve o funcionamento do diagnóstico.'],
  terms:['Termos de uso','O diagnóstico oferece sugestões iniciais com base nas respostas selecionadas. O resultado não constitui uma proposta comercial, orçamento ou garantia de desempenho.','Os prazos se referem a um teste inicial. Escopo, custos e condições de qualquer projeto com a Beyond dependem de avaliação e acordo específicos.','Você pode baixar o plano e compartilhá-lo com a sua equipe para orientar o planejamento do negócio.']
 }
 document.querySelectorAll('[data-info]').forEach(btn=>btn.onclick=()=>{
