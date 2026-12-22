@@ -167,3 +167,26 @@ dialog .primary{margin-top:24px;color:white}
 #savePlan:disabled{opacity:.65;cursor:wait}
 #downloadStatus:empty{display:none}
 @media(max-width:650px){#exportPlan .companyFields{grid-template-columns:1fr}#savePlan{width:100%}}
+.languages{display:flex;align-items:center;font-size:.9rem;letter-spacing:.04em;line-height:1}
+.languages a{display:grid;place-items:center;min-width:39px;min-height:44px;color:#c7cce0;font-weight:500}
+.languages a[aria-current]{color:#bfa9ff;font-weight:700;cursor:default}
+.languages a[href]:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.languages a:first-child{position:relative}
+.languages a:first-child:after{content:"";height:13px;width:1px;background:#615c79;position:absolute;right:0}
+.outline b,.mobileLaunch{display:none}
+:lang(en) h1{font-size:clamp(3.3rem,min(6.3vw,11vh),8.5rem)}
+@media(min-width:761px) and (max-width:1100px){
+ header .logo{width:16vw}nav{gap:1.5vw}nav a,.outline{font-size:.9rem}
+ .outline{padding:10px 14px}.languages a{min-width:34px}
+}
+@media(max-width:760px),(max-width:950px) and (max-height:500px){
+ .outline b{display:inline;font-weight:inherit}
+ :lang(en) h1{font-size:clamp(2.4rem,min(12.8vw,7svh),5rem)}
+ .languages a{min-width:41px}
+}
+@media(max-width:465px){
+ header .outline{display:none}.languages{margin-left:auto}.mobileLaunch{display:block}
+}
+@media(max-width:760px) and (orientation:landscape),(max-width:950px) and (max-height:500px){
+ :lang(en) h1{font-size:5.8vw}
+}

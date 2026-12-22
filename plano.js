@@ -9,15 +9,16 @@ async function buildPlan(data){
  const color=s=>rgb(...s.match(/../g).map(c=>parseInt(c,16)/255))
  const navy=color('080D20'),purple=color('6532DB'),muted=color('414964'),soft=color('F1EFFF'),white=color('FFFFFF'),lilac=color('C4AFFF'),line=color('D6DBEB')
  const clean=value=>value.normalize('NFC').replace(/\s+/g,' ').trim()
- const company=clean(data.company)||'Meu negócio',sector=clean(data.sector)
- try{bold.encodeText(company+sector)}catch{throw new RangeError('Use letras do alfabeto latino, números e pontuação no nome e no setor, sem emojis.')}
- doc.setTitle('Plano de ação | '+company)
+ const company=clean(data.company)||tr('Meu negócio','My business'),sector=clean(data.sector)
+ try{bold.encodeText(company+sector)}catch{throw new RangeError(tr('Use letras do alfabeto latino, números e pontuação no nome e no setor, sem emojis.','Please use Latin letters, numbers and punctuation in the company and industry fields. Remove any emoji.'))}
+ doc.setTitle(tr('Plano de ação | ','Action plan | ')+company)
+ doc.setLanguage(tr('pt-BR','en'))
  doc.setAuthor('Beyond Intelligence')
  doc.setSubject(data.name)
  const response=await fetch(document.querySelector('img.logo').src)
  if(!response.ok)throw Error('Logo')
  const logo=await doc.embedPng(await response.arrayBuffer())
- const date=new Date().toLocaleDateString('pt-BR')
+ const date=new Date().toLocaleDateString(tr('pt-BR','en-GB'),english?{day:'numeric',month:'short',year:'numeric'}:undefined)
  const box=(x,y,w,h,c)=>page.drawRectangle({x,y:H-y-h,width:w,height:h,color:c})
  const rule=(x,y,x2,y2,c=line,thickness=.7)=>page.drawLine({start:{x,y:H-y},end:{x:x2,y:H-y2},color:c,thickness})
  function text(value,x,y,size=11,f=font,c=navy){
@@ -58,34 +59,34 @@ async function buildPlan(data){
   box(0,height,W,3,purple)
   rule(L,790,R,790)
   text('Beyond Intelligence',L,805,9,bold)
-  text('CNPJ 70.549.261/0001-40',145,805,9,font,muted)
-  right(date+'     /     0'+n+' de 02',R,805,9,bold,muted)
+  text(tr('CNPJ 70.549.261/0001-40','Brazil · CNPJ 70.549.261/0001-40'),145,805,9,font,muted)
+  right(date+'     /     0'+n+tr(' de 02',' of 02'),R,805,9,bold,muted)
  }
  header(1,217)
- text('PLANO DE AÇÃO EMPRESARIAL',L,79,10,bold,lilac)
+ text(tr('PLANO DE AÇÃO EMPRESARIAL','BUSINESS ACTION PLAN'),L,79,10,bold,lilac)
  const end=fit(company,L,99,385,30,2,bold,white)
  if(sector)fit(sector,L,end+7,385,12,2,font,lilac)
- text('SOLUÇÃO RECOMENDADA',L,250,10,bold,purple)
+ text(tr('SOLUÇÃO RECOMENDADA','RECOMMENDED SERVICE'),L,250,10,bold,purple)
  fit(data.name,L,269,inner,24,1)
  const row=(label,value,y)=>{
   text(label,L,y,10.5,bold,purple)
   fit(value,L+113,y,inner-113,11.5,2,font,navy)
   rule(L,y+33,R,y+33)
  }
- row('Fase atual',data.phase,321)
- row('Prioridade',data.priority,366)
- row('Desafio',data.issue,411)
- row('Experiência',data.history,456)
- text('Organização do projeto',L,512,18,bold)
- text('QUEM EXECUTA',L,548,9,bold,purple)
- text('DISPONIBILIDADE',L+295,548,9,bold,purple)
+ row(tr('Fase atual','Business stage'),data.phase,321)
+ row(tr('Prioridade','Priority'),data.priority,366)
+ row(tr('Desafio','Challenge'),data.issue,411)
+ row(tr('Experiência','Previous attempts'),data.history,456)
+ text(tr('Organização do projeto','Project setup'),L,512,18,bold)
+ text(tr('QUEM EXECUTA','PROJECT TEAM'),L,548,9,bold,purple)
+ text(tr('DISPONIBILIDADE','TIME AVAILABLE'),L+295,548,9,bold,purple)
  fit(data.team,L,565,270,11.5,2)
  text(data.time,L+295,565,11.5,bold)
  para(data.organization,L,598,inner,11)
  box(L,653,inner,113,soft);box(L,653,3,113,purple)
- text('INDICADOR DE PROGRESSO',L+17,666,9,bold,purple)
+ text(tr('INDICADOR DE PROGRESSO','PROGRESS METRIC'),L+17,666,9,bold,purple)
  fit(data.metric,L+17,682,inner-34,14,1)
- ;['Valor inicial','Meta','Resultado'].forEach((label,i)=>{
+ ;[tr('Valor inicial','Baseline'),tr('Meta','Target'),tr('Resultado','Result')].forEach((label,i)=>{
   const x=L+17+164*i
   text(label,x,710,10,bold,muted)
   const field=doc.getForm().createTextField(label)
@@ -95,7 +96,7 @@ async function buildPlan(data){
   rule(x,749,x+145,749,color('A69EC8'))
  })
  header(2,135)
- text('Plano de execução',L,68,24,bold,white)
+ text(tr('Plano de execução','Implementation plan'),L,68,24,bold,white)
  fit(company,L,103,378,11,1,font,lilac)
  data.stagesPlan.forEach(([title,task,support],i)=>{
   const top=163+185*i
@@ -103,14 +104,14 @@ async function buildPlan(data){
   text('0'+(i+1),L+7,top+6,12,bold,white)
   text(title,L+41,top+2,17,bold)
   right(data.periods[i],R,top+6,11,bold,purple)
-  text('Sua ação',L,top+44,10.5,bold,purple)
+  text(tr('Sua ação','Your action'),L,top+44,10.5,bold,purple)
   fit(task,L+104,top+44,inner-104,11.5,4,font,navy)
-  text('Apoio da Beyond',L,top+108,10.5,bold,purple)
+  text(tr('Apoio da Beyond','Beyond’s role'),L,top+108,10.5,bold,purple)
   fit(support,L+104,top+108,inner-104,11.5,4,font,muted)
   if(i<2)rule(L,top+164,R,top+164)
  })
  box(L,712,inner,59,soft)
- para('Use os prazos como referência para o primeiro teste. Registre os resultados na página anterior e compare períodos equivalentes antes de decidir o próximo passo.',L+15,723,inner-30,10.5,font,navy,14)
+ para(tr('Use os prazos como referência para o primeiro teste. Registre os resultados na página anterior e compare períodos equivalentes antes de decidir o próximo passo.','Use this timeline as a guide for your first test. Record the results on the previous page and compare equivalent periods before deciding what to do next.'),L+15,723,inner-30,10.5,font,navy,14)
  return doc.save()
 }
 async function downloadPlan(data){
@@ -118,7 +119,7 @@ async function downloadPlan(data){
  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
  const link=document.createElement('a')
  const slug=data.company.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'')
- link.download='Plano-de-acao-'+(slug||'Beyond')+'.pdf'
+ link.download=tr('Plano-de-acao-','Action-plan-')+(slug||'Beyond')+'.pdf'
  link.href=url
  document.body.append(link)
  link.click()
