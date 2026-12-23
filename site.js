@@ -224,3 +224,12 @@ mobileLaunch.className='mobileLaunch'
 mobileLaunch.textContent=tr('Quero empreender','Start a business')
 mobileLaunch.onclick=openBusiness
 nav.append(mobileLaunch)
+document.querySelectorAll('.goals button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('.goals button').forEach(option=>{
+   const selected=option===button
+   option.setAttribute('aria-pressed',String(selected))
+   document.getElementById(option.getAttribute('aria-controls')).hidden=!selected
+  })
+ })
+})
